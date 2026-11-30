@@ -7,7 +7,8 @@ today="${2:-$(date +%F)}"
 
 case "$kind" in
   daily)
-    prompt="$(sed "s/{{DATE}}/$today/g" "$here/prompts/daily.md")"
+    next="$(date -j -v+1d -f %F "$today" +%F)"
+    prompt="$(sed -e "s/{{DATE}}/$today/g" -e "s/{{NEXT_DATE}}/$next/g" "$here/prompts/daily.md")"
     ;;
   weekly)
     start="$(date -j -v-6d -f %F "$today" +%F)"
@@ -19,7 +20,33 @@ case "$kind" in
     ;;
 esac
 
+log="$HOME/.work-diary/logs/$kind-$today.log"
 mkdir -p "$HOME/.work-diary/logs"
+
+mcp_list="$(claude mcp list 2>&1 || true)"
+mcp_ok() { grep -E "^$1: .*✔ Connected" <<<"$mcp_list" >/dev/null; }
+
+if ! mcp_ok work-diary; then
+  echo "PREFLIGHT FAILED: work-diary MCP server is not connected; aborting" | tee -a "$log" >&2
+  exit 1
+fi
+
+unavailable=()
+if [ "$kind" = daily ]; then
+  gh auth status >/dev/null 2>&1 || unavailable+=("GitHub (gh not authenticated)")
+  mcp_ok ado_workitems || unavailable+=("ADO (ado_workitems MCP not connected)")
+  mcp_ok confluence || unavailable+=("Confluence (confluence MCP not connected)")
+fi
+
+if [ "${#unavailable[@]}" -gt 0 ]; then
+  list="$(printf '%s; ' "${unavailable[@]}")"
+  echo "PREFLIGHT WARNING: unavailable sources: $list" | tee -a "$log" >&2
+  prompt="$prompt
+
+PREFLIGHT: these sources are unavailable and must be skipped, not treated as empty: $list
+Name each one as UNAVAILABLE in your final reply."
+fi
+
 claude -p "$prompt" \
   --allowedTools "mcp__work-diary__*" "mcp__ado_workitems__*" "mcp__confluence__*" "Bash(gh search prs:*)" "Bash(gh pr view:*)" "Bash(gh api:*)" \
-  >> "$HOME/.work-diary/logs/$kind-$today.log" 2>&1
+  >> "$log" 2>&1

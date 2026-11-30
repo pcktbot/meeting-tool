@@ -29,6 +29,7 @@ Also required: the `claude` CLI on `PATH`, and `bun`.
 ## Failure modes
 
 - **A connector is down, unauthenticated, or not allowlisted:** the daily run does not fail. The agent reports zero items for that source and exits 0, so a missing source looks like a quiet day. Check `~/.work-diary/logs/daily-<date>.log` if a source is suspiciously empty.
+- **Preflight:** `scripts/run.sh` checks `gh auth status` and `claude mcp list` before each run. It aborts (exit 1) if the work-diary server is down, and for any other unavailable source it logs a `PREFLIGHT WARNING` and tells the agent to report that source as UNAVAILABLE instead of zero.
 - **Headless runs cannot prompt for permission:** any tool not in the allowlist is denied. When adding a source, add its tool pattern to `scripts/run.sh`.
 - **VPN or token expiry:** ADO and Confluence need network access to on-prem or internal hosts; an expired token produces the same silent zero.
 - **Reruns are safe:** accomplishments upsert on `(source, source_ref)`, so rerunning a date after fixing a connector fills the gap without duplicates.

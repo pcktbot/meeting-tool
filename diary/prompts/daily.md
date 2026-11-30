@@ -3,7 +3,10 @@ Collect my engineering accomplishments for {{DATE}} and record them in the work-
 1. Call `get_goals` for the current year (active only).
 2. Gather, for {{DATE}} only:
    - GitHub: PRs I merged or opened, and reviews I submitted (`gh search prs --author @me`, `gh search prs --reviewed-by @me`, filtered by date).
-   - ADO/TFS: work items I closed, resolved, or commented on substantively (ado_workitems tools).
+   - ADO/TFS: run exactly these two WIQL queries via `run_wiql`, do not write your own:
+     - State changes: `SELECT [System.Id] FROM WorkItems WHERE [System.AssignedTo] = @Me AND [Microsoft.VSTS.Common.StateChangeDate] >= '{{DATE}}' AND [Microsoft.VSTS.Common.StateChangeDate] < '{{NEXT_DATE}}'`
+     - Touches: `SELECT [System.Id] FROM WorkItems WHERE [System.ChangedBy] = @Me AND [System.ChangedDate] >= '{{DATE}}' AND [System.ChangedDate] < '{{NEXT_DATE}}'`
+     Record every state-change item. From the touches query, record only items where I added a substantive comment (more than a line or two) and that are not already in the state-change set.
    - Confluence: pages I created or edited (confluence tools).
 3. For each item call `record_accomplishment` with:
    - `source`: `github_pr`, `github_review`, `ado`, or `confluence`
