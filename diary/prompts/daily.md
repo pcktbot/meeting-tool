@@ -10,6 +10,6 @@ Collect my engineering accomplishments for {{DATE}} and record them in the work-
    - `source_ref`: the PR URL, work item id, or page id (required, keeps reruns idempotent)
    - `title`: one line, outcome-focused, not the raw PR title if it is vague
    - `detail`: 1-3 sentences on what changed and why it mattered
-   - `goal_ids`: goals it genuinely advances; leave empty rather than force a match
+   - `goal_ids`: every goal it plausibly advances. Prefer linking over leaving empty; leave empty only when no goal fits. Cross-repo work and reviews of other teams' repos count toward suite-level design ownership. ADO items inherit the goals of the PRs that closed them.
 4. Skip routine noise (dependency bumps, merge commits, bot PRs) unless significant.
 5. Reply with a one-line count per source. Do not ask questions.
