@@ -32,9 +32,9 @@ PLIST
 
 daily=""
 for wd in 1 2 3 4 5; do
-  daily+="<dict><key>Weekday</key><integer>$wd</integer><key>Hour</key><integer>18</integer><key>Minute</key><integer>0</integer></dict>"
+  daily+="<dict><key>Weekday</key><integer>$wd</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>0</integer></dict>"
 done
-weekly="<dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>18</integer><key>Minute</key><integer>30</integer></dict>"
+weekly="<dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>30</integer></dict>"
 
 write_plist daily "$daily"
 write_plist weekly "$weekly"
