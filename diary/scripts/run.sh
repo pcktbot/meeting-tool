@@ -20,5 +20,6 @@ case "$kind" in
 esac
 
 mkdir -p "$HOME/.work-diary/logs"
-claude -p "$prompt" --permission-mode acceptEdits \
+claude -p "$prompt" \
+  --allowedTools "mcp__work-diary__*" "mcp__ado_workitems__*" "mcp__confluence__*" "Bash(gh search prs:*)" "Bash(gh pr view:*)" "Bash(gh api:*)" \
   >> "$HOME/.work-diary/logs/$kind-$today.log" 2>&1
