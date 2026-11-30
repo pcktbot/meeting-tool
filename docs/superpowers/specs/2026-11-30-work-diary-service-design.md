@@ -17,13 +17,14 @@ The existing `mcp-server/` is not a clean base to expand:
 
 New standalone package `diary/` (Bun + `bun:sqlite` + MCP SDK + zod). Own DB at `~/.work-diary/diary.db`, overridable via `WORK_DIARY_DB_PATH`. No Anthropic SDK dependency. Port nothing wholesale; reuse only the MCP server bootstrap pattern from `mcp-server/src/index.ts`. Once `diary/` works, delete `src/`, `src-tauri/`, `mcp-server/`, `sidecar/`, and the Vite/Tauri root config.
 
-Meeting data is out of scope for v1. A one-time import of existing contributions and meetings can be added later if wanted.
+Legacy data is imported once by `diary/src/import-legacy.ts`: contribution entries become accomplishments (`legacy_entry`), contribution summaries become reports (`legacy_summary`), and meetings become notes (`legacy_meeting`, summary plus transcript).
 
 ## Data model
 
 - `goals`: `id`, `year`, `title`, `description`, `status` (active/done/dropped), `created_at`
 - `accomplishments`: `id`, `date` (YYYY-MM-DD), `source` (github_pr, commit, ado, calendar, manual), `source_ref` (URL or id, unique per source for idempotent re-runs), `title`, `detail`, `created_at`
 - `accomplishment_goals`: `accomplishment_id`, `goal_id`, `rationale`
+- `notes`: `id`, `date`, `title`, `body`, `source`, `source_ref` (free-form notes and imported meetings)
 - `reports`: `id`, `kind` (daily, weekly, monthly, quarterly), `period_start`, `period_end`, `body_markdown`, `created_at`
 
 ## MCP tools
@@ -39,7 +40,7 @@ Meeting data is out of scope for v1. A one-time import of existing contributions
 
 Runs are headless `claude -p` jobs triggered by launchd (or `/schedule`). Prompts live in `diary/prompts/` and are versioned in the repo.
 
-- **Daily (weekdays, evening):** gather the day's merged and authored PRs, commits, completed ADO items, and calendar events via existing MCP servers and `gh`; call `get_goals`; call `record_accomplishment` for each item with goal links; skip anything already recorded.
+- **Daily (weekdays, evening):** gather the day's PRs and reviews (`gh`), ADO items, and Confluence edits via existing MCP servers; call `get_goals`; call `record_accomplishment` for each item with goal links; skip anything already recorded.
 - **Weekly (Friday):** read the week's accomplishments and `goal_coverage`; write and `save_report` a trend report (themes, goal progress, gaps, notable wins).
 - **Monthly and quarterly:** same, rolling up from weekly reports, framed for review-cycle writeups.
 
@@ -53,6 +54,4 @@ Runs are headless `claude -p` jobs triggered by launchd (or `/schedule`). Prompt
 
 ## Open questions
 
-- Yearly goals text (needed to seed `goals` and tune the mapping prompt).
-- Which sources matter most for collection: GitHub only, or also ADO and calendar?
-- Whether to import existing contributions and meetings before deleting the old app.
+- Yearly goals text (needed to seed `goals` and tune the mapping prompt). Sources are decided: GitHub, ADO, Confluence.
