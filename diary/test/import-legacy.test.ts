@@ -22,7 +22,7 @@ test("toPlainText flattens tiptap lists", () => {
 
 test("importLegacy maps entries, summaries, meetings and is re-runnable", () => {
   const legacy = new Database(":memory:");
-  legacy.exec(readFileSync(new URL("../../src/db/schema.sql", import.meta.url), "utf8"));
+  legacy.exec(readFileSync(new URL("./legacy-schema.sql", import.meta.url), "utf8"));
   legacy.query("INSERT INTO contribution_entries (id, content, content_format, entry_date, created_at, updated_at) VALUES ('e1', ?, 'tiptap', '2026-05-01', 1, 1)").run(doc);
   legacy.query("INSERT INTO contribution_summaries (id, content, date_from, date_to, created_at, updated_at) VALUES ('s1', 'sum', '2026-05-01', '2026-05-07', 1, 1)").run();
   legacy.query("INSERT INTO meetings (id, title, created_at, updated_at) VALUES ('m1', 'Standup', 1780000000000, 1780000000000)").run();
