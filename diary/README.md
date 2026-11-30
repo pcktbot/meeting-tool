@@ -40,3 +40,7 @@ Also required: the `claude` CLI on `PATH`, and `bun`.
 - `prompts/` collection and report prompts
 - `scripts/run.sh` headless runner (`daily|weekly [date]`)
 - `test/` bun tests
+
+## Scheduling
+
+`scripts/install-launchd.sh` installs two LaunchAgents: `com.work-diary.daily` (weekdays 18:00) and `com.work-diary.weekly` (Friday 18:30). Logs: `~/.work-diary/logs/`. Remove with `launchctl bootout gui/$(id -u)/com.work-diary.daily` (and `.weekly`) and delete the plists in `~/Library/LaunchAgents/`. The Mac must be awake; missed runs fire on wake, and `run.sh <kind> <date>` backfills a day.
