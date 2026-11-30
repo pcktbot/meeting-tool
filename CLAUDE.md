@@ -11,6 +11,7 @@ Headless work diary. `diary/` is a Bun + `bun:sqlite` MCP server (`work-diary`) 
 - `bun run start` — MCP server over stdio
 - `bun run import-legacy [path]` — one-time import from the old Tauri app DB
 - `./scripts/run.sh daily|weekly [date]` — headless collection/report run
+- `bun run src/cli.ts goals|today|yesterday|week|coverage [days]|list <start> <end>` — read-only entry viewer
 - `bun run src/digest.ts` — previous-day digest (also wired as a SessionStart hook in `~/.claude/settings.json`)
 
 ## Notes
