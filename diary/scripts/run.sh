@@ -23,6 +23,9 @@ esac
 log="$HOME/.work-diary/logs/$kind-$today.log"
 mkdir -p "$HOME/.work-diary/logs"
 
+env_file="$HOME/.work-diary/env"
+[ -f "$env_file" ] && . "$env_file"
+
 mcp_list="$(claude mcp list 2>&1 || true)"
 mcp_ok() { grep -E "^$1: .*✔ Connected" <<<"$mcp_list" >/dev/null; }
 
@@ -35,6 +38,7 @@ unavailable=()
 if [ "$kind" = daily ]; then
   gh auth status >/dev/null 2>&1 || unavailable+=("GitHub (gh not authenticated)")
   mcp_ok ado_workitems || unavailable+=("ADO (ado_workitems MCP not connected)")
+  [ -n "${TFS_PAT_TOKEN:-}" ] || unavailable+=("ADO (TFS_PAT_TOKEN not set; add it to ~/.work-diary/env)")
   mcp_ok confluence || unavailable+=("Confluence (confluence MCP not connected)")
 fi
 
