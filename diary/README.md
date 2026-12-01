@@ -47,4 +47,4 @@ Also required: the `claude` CLI on `PATH`, and `bun`.
 
 ## Secrets under launchd
 
-Scheduled runs do not inherit your interactive shell environment. `scripts/run.sh` sources `~/.work-diary/env` (mode 600) if it exists. Put `export TFS_PAT_TOKEN=...` there for the ADO server. The preflight marks ADO UNAVAILABLE when the variable is missing.
+Scheduled runs do not inherit your interactive shell environment. When `TFS_PAT_TOKEN` is unset, `scripts/run.sh` reads it from a non-interactive `zsh` (which sources `~/.zshenv` and your `~/.zsh_env` token files), so the token has a single source of truth. The preflight marks ADO UNAVAILABLE when it is missing.
