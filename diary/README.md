@@ -44,3 +44,7 @@ Also required: the `claude` CLI on `PATH`, and `bun`.
 ## Scheduling
 
 `scripts/install-launchd.sh` installs two LaunchAgents: `com.work-diary.daily` (weekdays 15:00) and `com.work-diary.weekly` (Friday 15:30). Logs: `~/.work-diary/logs/`. Remove with `launchctl bootout gui/$(id -u)/com.work-diary.daily` (and `.weekly`) and delete the plists in `~/Library/LaunchAgents/`. The Mac must be awake; missed runs fire on wake, and `run.sh <kind> <date>` backfills a day.
+
+## Secrets under launchd
+
+Scheduled runs do not inherit your interactive shell environment. `scripts/run.sh` sources `~/.work-diary/env` (mode 600) if it exists. Put `export TFS_PAT_TOKEN=...` there for the ADO server. The preflight marks ADO UNAVAILABLE when the variable is missing.
